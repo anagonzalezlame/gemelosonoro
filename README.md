@@ -4,9 +4,9 @@ Sitio no oficial para encontrar a tu doble sonoro del Wrapped 2026. Cada persona
 
 ## Publicarlo en Vercel
 
-1. Descomprimí esta carpeta y, desde una terminal dentro de ella, ejecutá `npx vercel --prod`. Aceptá crear un proyecto nuevo llamado `doble-sonoro`.
-2. En el panel de Vercel, entrá al proyecto, andá a **Storage → Create → Blob**, elegí acceso **Private** y conectalo al proyecto (para Production y Preview). Eso agrega la variable `BLOB_READ_WRITE_TOKEN`.
-3. Volvé a ejecutar `npx vercel --prod` para que la API tome la variable.
+1. En Vercel, **Add New → Project** e importá este repositorio. Framework: **Other**, sin comando de build.
+2. En el proyecto, andá a **Storage → Create → Blob**, elegí acceso **Private** y conectalo al proyecto (Production y Preview). Eso agrega la variable `BLOB_READ_WRITE_TOKEN`.
+3. En **Deployments**, hacé **Redeploy** del último despliegue para que la API tome la variable. Desde ahí, cada push a `main` se publica solo.
 
 ## Cómo funciona
 
