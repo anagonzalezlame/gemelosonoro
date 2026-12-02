@@ -84,101 +84,218 @@ footer p{max-width:75ch;margin:0 0 8px}
 @media(prefers-reduced-motion:reduce){.spin{animation:none!important}}
 @keyframes gira{to{transform:rotate(360deg)}}
 .spin{animation:gira 6s linear infinite;transform-box:fill-box;transform-origin:center}
+.lang{display:inline-flex;border:1.5px solid rgba(255,255,255,.45);border-radius:99px;padding:3px;margin-bottom:14px}
+.lang button{background:none;color:var(--ink);font:700 14px Figtree,system-ui,sans-serif;min-height:36px;padding:6px 14px;border-radius:99px}
+.lang button[aria-pressed=true]{background:#fff;color:#141a3a}
+.side{display:flex;flex-direction:column;align-items:flex-end}
+@media(max-width:600px){.side{flex-direction:row;justify-content:space-between;align-items:center}.lang{margin:0;order:2}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
   <div class="top">
     <div>
-      <h1>Buscá a tu doble sonoro</h1>
-      <p class="lead">El Wrapped 2026 te mostró a alguien con tu misma música en otra parte del mundo. Cargá tus datos y tus dos tarjetas: si esa persona también se suma, se encuentran acá.</p>
+      <h1 data-i18n="titulo">Buscá a tu doble sonoro</h1>
+      <p class="lead" data-i18n="lead">El Wrapped 2026 te mostró a alguien con tu misma música en otra parte del mundo. Cargá tus datos y tus dos tarjetas: si esa persona también se suma, se encuentran acá.</p>
     </div>
-    <div class="count" id="count"><b>·</b>personas buscando</div>
+    <div class="side">
+      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+      <div class="count" id="count"><b>·</b><span data-i18n="buscando">personas buscando</span></div>
+    </div>
   </div>
   <div class="disco" aria-hidden="true"><svg id="svg" viewBox="0 0 640 290"></svg></div>
   <div class="caps">
-    <div class="cap"><b>Vos</b><span id="capYo">Completá tus datos</span></div>
-    <div id="estado">¿Hay match?</div>
-    <div class="cap r"><b>Tu doble</b><span id="capDoble">Subí tus tarjetas</span></div>
+    <div class="cap"><b data-i18n="vos">Vos</b><span id="capYo"></span></div>
+    <div id="estado"></div>
+    <div class="cap r"><b data-i18n="tuDoble">Tu doble</b><span id="capDoble"></span></div>
   </div>
 </div></header>
 
 <main class="band" style="padding-top:0"><div class="wrap">
   <section id="resultados" class="hide" aria-live="polite">
-    <h2 style="margin-bottom:14px">Tus resultados</h2>
+    <h2 style="margin-bottom:14px" data-i18n="resultados">Tus resultados</h2>
     <div class="res" id="lista"></div>
     <div class="mine">
-      <button class="sec" id="editar">Editar mis datos</button>
-      <button class="link" id="copiarLlave">Copiar mi enlace personal</button>
-      <button class="link" id="borrar">Borrar mi perfil</button>
+      <button class="sec" id="editar" data-i18n="editar">Editar mis datos</button>
+      <button class="link" id="copiarLlave" data-i18n="copiarLlave">Copiar mi enlace personal</button>
+      <button class="link" id="borrar" data-i18n="borrar">Borrar mi perfil</button>
       <span id="msg2"></span>
     </div>
-    <p class="hint" style="color:var(--soft);margin-top:10px">Tu enlace personal te deja volver desde otro dispositivo. Guardalo y no lo compartas.</p>
+    <p class="hint" style="color:var(--soft);margin-top:10px" data-i18n="llaveHint">Tu enlace personal te deja volver desde otro dispositivo. Guardalo y no lo compartas.</p>
   </section>
 
   <form id="form" class="sheet" novalidate>
     <div class="cols">
       <div class="col">
-        <h2><span style="background:var(--pink)"></span>Vos</h2>
-        <p class="hint">Escribí la ciudad grande más cercana, como la mostraría Spotify.</p>
+        <h2><span style="background:var(--pink)"></span><span data-i18n="vos">Vos</span></h2>
+        <p class="hint" data-i18n="vosHint">Escribí la ciudad grande más cercana, como la mostraría Spotify.</p>
         <div class="grid">
-          <div class="full"><label for="alias">Nombre o alias</label><input id="alias" maxlength="40" autocomplete="nickname"></div>
-          <div><label for="yCiudad">Ciudad</label><input id="yCiudad" maxlength="60" autocomplete="address-level2"></div>
-          <div><label for="yPais">País</label><input id="yPais" maxlength="60" autocomplete="country-name"></div>
-          <div><label for="yEdad">Edad</label><input id="yEdad" type="number" min="13" max="100" inputmode="numeric"></div>
-          <div><label for="ySigno">Signo</label><select id="ySigno"></select></div>
-          <div><label for="yFranja">Cuándo escuchás <small>(si sabés)</small></label><select id="yFranja"></select></div>
-          <div><label for="yIngreso">Te uniste a Spotify <small>(si sabés)</small></label><input id="yIngreso" type="month" min="2008-01" max="2026-12"></div>
-          <div class="full"><label for="contacto">Medio de contacto</label><input id="contacto" maxlength="120" placeholder="Instagram, mail o lo que prefieras">
-            <p class="hint" style="margin:6px 0 0">Solo se muestra cuando tu doble y vos aceptan compartirlo.</p></div>
-          <div class="full"><label for="email">Correo para avisarte <small>(opcional)</small></label><input id="email" type="email" maxlength="200" autocomplete="email" inputmode="email">
-            <p class="hint" style="margin:6px 0 0">Te escribimos si aparece tu doble y te mandamos tu enlace personal. Nadie más lo ve.</p></div>
+          <div class="full"><label for="alias" data-i18n="alias">Nombre o alias</label><input id="alias" maxlength="40" autocomplete="nickname"></div>
+          <div><label for="yCiudad" data-i18n="ciudad">Ciudad</label><input id="yCiudad" maxlength="60" autocomplete="address-level2"></div>
+          <div><label for="yPais" data-i18n="pais">País</label><input id="yPais" maxlength="60" autocomplete="country-name"></div>
+          <div><label for="yEdad" data-i18n="edad">Edad</label><input id="yEdad" type="number" min="13" max="100" inputmode="numeric"></div>
+          <div><label for="ySigno" data-i18n="signo">Signo</label><select id="ySigno"></select></div>
+          <div><label for="yFranja" data-i18n="yFranja">Cuándo escuchás <small>(si sabés)</small></label><select id="yFranja"></select></div>
+          <div><label for="yIngreso" data-i18n="yIngreso">Te uniste a Spotify <small>(si sabés)</small></label><input id="yIngreso" type="month" min="2008-01" max="2026-12"></div>
+          <div class="full"><label for="contacto" data-i18n="contacto">Medio de contacto</label><input id="contacto" maxlength="120" data-i18n-ph="contactoPh">
+            <p class="hint" style="margin:6px 0 0" data-i18n="contactoHint">Solo se muestra cuando tu doble y vos aceptan compartirlo.</p></div>
+          <div class="full"><label for="email" data-i18n="email">Correo para avisarte <small>(opcional)</small></label><input id="email" type="email" maxlength="200" autocomplete="email" inputmode="email">
+            <p class="hint" style="margin:6px 0 0" data-i18n="emailHint">Te escribimos si aparece tu doble y te mandamos tu enlace personal. Nadie más lo ve.</p></div>
         </div>
       </div>
       <div class="col">
-        <h2><span style="background:var(--yellow)"></span>Tu doble</h2>
-        <p class="hint">Subí las capturas de “Mi doble sonoro” y “Cómo nos conectamos”. Se leen en tu navegador y no se guardan.</p>
-        <label class="drop" id="drop"><input id="files" type="file" accept="image/*" multiple><strong>Elegí o arrastrá tus dos capturas</strong><span class="hint">PNG, JPG o WebP</span><div class="thumbs" id="thumbs"></div></label>
+        <h2><span style="background:var(--yellow)"></span><span data-i18n="tuDoble">Tu doble</span></h2>
+        <p class="hint" data-i18n="dobleHint">Subí las capturas de “Mi doble sonoro” y “Cómo nos conectamos”. Se leen en tu navegador y no se guardan.</p>
+        <label class="drop" id="drop"><input id="files" type="file" accept="image/*" multiple><strong data-i18n="drop">Elegí o arrastrá tus dos capturas</strong><span class="hint">PNG, JPG, WebP</span><div class="thumbs" id="thumbs"></div></label>
         <p id="ocr"></p>
         <div class="grid">
-          <div><label for="dCiudad">Ciudad</label><input id="dCiudad" maxlength="60"></div>
-          <div><label for="dPais">País</label><input id="dPais" maxlength="60"></div>
-          <div><label for="dEdad">Edad</label><input id="dEdad" type="number" min="13" max="100" inputmode="numeric"></div>
-          <div><label for="dSigno">Signo</label><select id="dSigno"></select></div>
-          <div><label for="dFranja">Suele escuchar</label><select id="dFranja"></select></div>
-          <div><label for="dIngreso">Se unió a Spotify</label><input id="dIngreso" type="month" min="2008-01" max="2026-12"></div>
-          <div><label for="art1">Artista de la conexión</label><input id="art1" maxlength="80"></div>
-          <div><label for="art2">Y el otro artista</label><input id="art2" maxlength="80"></div>
-          <div class="full"><label for="cant">Top artistas en común</label><input id="cant" type="number" min="1" max="100" inputmode="numeric" style="max-width:9em"></div>
+          <div><label for="dCiudad" data-i18n="ciudad">Ciudad</label><input id="dCiudad" maxlength="60"></div>
+          <div><label for="dPais" data-i18n="pais">País</label><input id="dPais" maxlength="60"></div>
+          <div><label for="dEdad" data-i18n="edad">Edad</label><input id="dEdad" type="number" min="13" max="100" inputmode="numeric"></div>
+          <div><label for="dSigno" data-i18n="signo">Signo</label><select id="dSigno"></select></div>
+          <div><label for="dFranja" data-i18n="dFranja">Suele escuchar</label><select id="dFranja"></select></div>
+          <div><label for="dIngreso" data-i18n="dIngreso">Se unió a Spotify</label><input id="dIngreso" type="month" min="2008-01" max="2026-12"></div>
+          <div><label for="art1" data-i18n="art1">Artista de la conexión</label><input id="art1" maxlength="80"></div>
+          <div><label for="art2" data-i18n="art2">Y el otro artista</label><input id="art2" maxlength="80"></div>
+          <div class="full"><label for="cant" data-i18n="cant">Top artistas en común</label><input id="cant" type="number" min="1" max="100" inputmode="numeric" style="max-width:9em"></div>
         </div>
       </div>
     </div>
     <div class="acts">
-      <button class="main" id="enviar" type="submit">Buscar a mi doble</button>
-      <button class="link hide" id="cancelar" type="button">Cancelar</button>
+      <button class="main" id="enviar" type="submit"></button>
+      <button class="link hide" id="cancelar" type="button" data-i18n="cancelar">Cancelar</button>
       <span id="msg" role="status"></span>
     </div>
   </form>
 </div></main>
 
 <footer class="band"><div class="wrap">
-  <p>Sitio no oficial, sin relación con Spotify. Guardamos tu alias, los datos que escribís y tu medio de contacto; las capturas nunca salen de tu dispositivo. Cada perfil se puede borrar en cualquier momento.</p>
-  <p>Hay match cuando la tarjeta de una persona describe a la otra (ciudad, país, edad con un año de margen y signo). Es un match confirmado si además coinciden en la tarjeta “Cómo nos conectamos” o si cada tarjeta describe a la otra persona.</p>
+  <p data-i18n="pie1">Sitio no oficial, sin relación con Spotify. Guardamos tu alias, los datos que escribís y tu medio de contacto; las capturas nunca salen de tu dispositivo. Cada perfil se puede borrar en cualquier momento.</p>
+  <p data-i18n="pie2">Hay match cuando la tarjeta de una persona describe a la otra (ciudad, país, edad con un año de margen y signo). Es un match confirmado si además coinciden en la tarjeta “Cómo nos conectamos” o si cada tarjeta describe a la otra persona.</p>
 </div></footer>
 
 <script type="module">
-import { SIGNOS, FRANJAS, parseCard, mergeCards, signoKey, franjaLabel } from './lib/core.js';
+import { SIGNOS, FRANJAS, parseCard, mergeCards } from './lib/core.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- Idiomas ----------
+const SIGNOS_EN = { aries: 'Aries', tauro: 'Taurus', geminis: 'Gemini', cancer: 'Cancer', leo: 'Leo', virgo: 'Virgo', libra: 'Libra', escorpio: 'Scorpio', sagitario: 'Sagittarius', capricornio: 'Capricorn', acuario: 'Aquarius', piscis: 'Pisces' };
+const FRANJAS_EN = { trasnoche: 'Late at night', anochecer: 'In the evening', amanecer: 'At dawn', mediodia: 'At midday', manana: 'In the morning', tarde: 'In the afternoon', noche: 'At night' };
+const T = {
+  es: {
+    doc: 'Buscá a tu doble sonoro', desc: 'Cargá tus datos y la tarjeta de tu doble sonoro del Wrapped 2026. Si tu doble también se suma, te avisamos.',
+    titulo: 'Buscá a tu doble sonoro',
+    lead: 'El Wrapped 2026 te mostró a alguien con tu misma música en otra parte del mundo. Cargá tus datos y tus dos tarjetas: si esa persona también se suma, se encuentran acá.',
+    buscando: 'personas buscando', buscando1: 'persona buscando', vos: 'Vos', tuDoble: 'Tu doble',
+    capYo: 'Completá tus datos', capDoble: 'Subí tus tarjetas', anos: 'años',
+    resultados: 'Tus resultados', editar: 'Editar mis datos', copiarLlave: 'Copiar mi enlace personal', borrar: 'Borrar mi perfil',
+    borrarConf: 'Tocá de nuevo para borrar',
+    llaveHint: 'Tu enlace personal te deja volver desde otro dispositivo. Guardalo y no lo compartas.',
+    vosHint: 'Escribí la ciudad grande más cercana, como la mostraría Spotify.',
+    alias: 'Nombre o alias', ciudad: 'Ciudad', pais: 'País', edad: 'Edad', signo: 'Signo',
+    yFranja: 'Cuándo escuchás <small>(si sabés)</small>', yIngreso: 'Te uniste a Spotify <small>(si sabés)</small>',
+    contacto: 'Medio de contacto', contactoPh: 'Instagram, mail o lo que prefieras',
+    contactoHint: 'Solo se muestra cuando tu doble y vos aceptan compartirlo.',
+    email: 'Correo para avisarte <small>(opcional)</small>',
+    emailHint: 'Te escribimos si aparece tu doble y te mandamos tu enlace personal. Nadie más lo ve.',
+    dobleHint: 'Subí las capturas de “Mi doble sonoro” y “Cómo nos conectamos”. Se leen en tu navegador y no se guardan.',
+    drop: 'Elegí o arrastrá tus dos capturas', dFranja: 'Suele escuchar', dIngreso: 'Se unió a Spotify',
+    art1: 'Artista de la conexión', art2: 'Y el otro artista', cant: 'Top artistas en común',
+    enviar: 'Buscar a mi doble', guardar: 'Guardar y buscar', cancelar: 'Cancelar',
+    elegi: 'Elegí', nose: 'No sé',
+    pie1: 'Sitio no oficial, sin relación con Spotify. Guardamos tu alias, los datos que escribís y tu medio de contacto; las capturas nunca salen de tu dispositivo. Cada perfil se puede borrar en cualquier momento.',
+    pie2: 'Hay match cuando la tarjeta de una persona describe a la otra (ciudad, país, edad con un año de margen y signo). Es un match confirmado si además coinciden en la tarjeta “Cómo nos conectamos” o si cada tarjeta describe a la otra persona.',
+    estInicial: '¿Hay match?', estBuscando: 'Buscando…', estSi: '¡Hay match!', estPosible: 'Posible match', estNo: 'Todavía no',
+    ocrPrep: 'Preparando el lector de texto…', ocrLeyendo: 'Leyendo…', ocrOk: 'Listo. Revisá que los datos estén bien antes de buscar.',
+    ocrParcial: 'No pude leer todo. Completá a mano lo que falte.', ocrError: 'No pude leer las capturas. Podés completar los datos a mano.',
+    errRespuesta: 'Respuesta inválida del servidor.',
+    vacio1: '<b>Tu doble todavía no se sumó.</b> Tu perfil queda guardado y la búsqueda se repite cada vez que alguien nuevo se suma.',
+    vacioMail: 'Si aparece, te escribimos a <b>{0}</b>.', vacioSinMail: 'Si agregás tu correo en “Editar mis datos”, te avisamos cuando aparezca.',
+    vacio2: 'Cuanta más gente cargue sus tarjetas, más chances hay. Compartí el enlace del sitio en tus historias junto a tu Wrapped.',
+    compartirSitio: 'Copiar enlace del sitio', copiado: 'Copiado', copiar: 'Copiar',
+    razonDirecto: 'tu tarjeta describe a esta persona', razonInverso: 'su tarjeta te describe a vos', razonConexion: 'tienen la misma tarjeta de conexión',
+    coinciden: 'Coinciden porque {0}.', contactoDe: 'Contacto:',
+    compartiste: 'Compartiste tu contacto. Falta que {0} acepte.', dejar: 'Dejar de compartir',
+    quiere: '{0} ya quiere compartir su contacto con vos.', ambas: 'Para ver su contacto, las dos partes tienen que aceptar.',
+    compartir: 'Compartir mi contacto', fuerte: 'Match confirmado', posible: 'Posible match'
+  },
+  en: {
+    doc: 'Find your audio twin', desc: 'Enter your details and your Wrapped 2026 audio twin cards. If your twin joins too, we let you know.',
+    titulo: 'Find your audio twin',
+    lead: 'Wrapped 2026 showed you someone with your same music somewhere else in the world. Enter your details and your two cards: if that person joins too, you meet here.',
+    buscando: 'people searching', buscando1: 'person searching', vos: 'You', tuDoble: 'Your twin',
+    capYo: 'Fill in your details', capDoble: 'Upload your cards', anos: 'years',
+    resultados: 'Your results', editar: 'Edit my details', copiarLlave: 'Copy my personal link', borrar: 'Delete my profile',
+    borrarConf: 'Tap again to delete',
+    llaveHint: 'Your personal link lets you come back from another device. Keep it and don’t share it.',
+    vosHint: 'Write the nearest big city, the way Spotify would show it.',
+    alias: 'Name or nickname', ciudad: 'City', pais: 'Country', edad: 'Age', signo: 'Sign',
+    yFranja: 'When you listen <small>(if you know)</small>', yIngreso: 'You joined Spotify <small>(if you know)</small>',
+    contacto: 'How to reach you', contactoPh: 'Instagram, email or whatever you prefer',
+    contactoHint: 'Only shown when your twin and you both agree to share it.',
+    email: 'Email for notifications <small>(optional)</small>',
+    emailHint: 'We write to you if your twin shows up and send you your personal link. Nobody else sees it.',
+    dobleHint: 'Upload the screenshots of your audio twin and of the artists you share. They’re read in your browser and never stored.',
+    drop: 'Choose or drop your two screenshots', dFranja: 'Usually listens', dIngreso: 'Joined Spotify',
+    art1: 'Connection artist', art2: 'And the other artist', cant: 'Top artists in common',
+    enviar: 'Find my twin', guardar: 'Save and search', cancelar: 'Cancel',
+    elegi: 'Choose', nose: 'Don’t know',
+    pie1: 'Unofficial site, not affiliated with Spotify. We store your nickname, the details you enter and how to reach you; screenshots never leave your device. Any profile can be deleted at any time.',
+    pie2: 'There’s a match when one person’s card describes the other (city, country, age within one year and sign). It’s a confirmed match if you also share the same connection card, or if each card describes the other person.',
+    estInicial: 'Any match?', estBuscando: 'Searching…', estSi: 'It’s a match!', estPosible: 'Possible match', estNo: 'Not yet',
+    ocrPrep: 'Loading the text reader…', ocrLeyendo: 'Reading…', ocrOk: 'Done. Check the details before searching.',
+    ocrParcial: 'I couldn’t read everything. Fill in what’s missing.', ocrError: 'I couldn’t read the screenshots. You can fill in the details by hand.',
+    errRespuesta: 'Invalid server response.',
+    vacio1: '<b>Your twin hasn’t joined yet.</b> Your profile is saved and the search runs again every time someone new joins.',
+    vacioMail: 'If they show up, we’ll write to <b>{0}</b>.', vacioSinMail: 'Add your email in “Edit my details” and we’ll let you know when they show up.',
+    vacio2: 'The more people upload their cards, the better the chances. Share the site link in your stories with your Wrapped.',
+    compartirSitio: 'Copy site link', copiado: 'Copied', copiar: 'Copy',
+    razonDirecto: 'your card describes this person', razonInverso: 'their card describes you', razonConexion: 'you share the same connection card',
+    coinciden: 'You match because {0}.', contactoDe: 'Contact:',
+    compartiste: 'You shared your contact. Waiting for {0} to accept.', dejar: 'Stop sharing',
+    quiere: '{0} already wants to share their contact with you.', ambas: 'To see their contact, both of you need to accept.',
+    compartir: 'Share my contact', fuerte: 'Confirmed match', posible: 'Possible match'
+  }
+};
+const LANG_KEY = 'doble-sonoro-idioma';
+let lang = 'es';
+try { lang = localStorage.getItem(LANG_KEY) || ''; } catch {}
+if (!T[lang]) lang = (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en';
+const t = (k, ...a) => (T[lang][k] ?? T.es[k] ?? k).replace(/\{(\d)\}/g, (_, i) => a[i] ?? '');
+const signoTxt = (k) => (lang === 'en' ? SIGNOS_EN[k] : SIGNOS[k]) || '';
+let estadoKey = 'estInicial', estadoSi = false, editando = false;
+
+function opciones() {
+  for (const s of ['ySigno', 'dSigno']) { const v = $(s).value; $(s).innerHTML = `<option value="">${t('elegi')}</option>` + Object.keys(SIGNOS).map((k) => `<option value="${k}">${signoTxt(k)}</option>`).join(''); $(s).value = v; }
+  for (const s of ['yFranja', 'dFranja']) { const v = $(s).value; $(s).innerHTML = `<option value="">${t('nose')}</option>` + FRANJAS.map(([k, es]) => `<option value="${k}">${lang === 'en' ? FRANJAS_EN[k] : es}</option>`).join(''); $(s).value = v; }
+}
+function aplicarIdioma() {
+  document.documentElement.lang = lang;
+  document.title = t('doc');
+  document.querySelector('meta[name=description]').setAttribute('content', t('desc'));
+  for (const el of document.querySelectorAll('[data-i18n]')) el.innerHTML = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-ph]')) el.placeholder = t(el.dataset.i18nPh);
+  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  $('enviar').textContent = t(editando ? 'guardar' : 'enviar');
+  opciones();
+  estado(estadoKey, estadoSi);
+  pintar(estadoSi);
+  pintarTotal();
+  if (ultimo && !$('resultados').classList.contains('hide')) lista(ultimo);
+}
+for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => {
+  lang = b.dataset.lang; try { localStorage.setItem(LANG_KEY, lang); } catch {}
+  aplicarIdioma();
+});
+
+// ---------- Llave ----------
 const KEY = 'doble-sonoro-llave';
-let llave = null, ultimo = null;
+let llave = null, ultimo = null, total = null;
 try { llave = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
 const m = location.hash.match(/^#k=([\w-]+)\.([\w-]+)$/);
 if (m) { llave = { id: m[1], token: m[2] }; guardarLlave(); history.replaceState(null, '', location.pathname); }
 function guardarLlave() { try { localStorage.setItem(KEY, JSON.stringify(llave)); } catch {} }
-
-for (const s of ['ySigno', 'dSigno']) $(s).innerHTML = '<option value="">Elegí</option>' + Object.entries(SIGNOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
-for (const s of ['yFranja', 'dFranja']) $(s).innerHTML = '<option value="">No sé</option>' + FRANJAS.map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 
 // ---------- Discos ----------
 function disco(cx, color, edad, gira) {
@@ -187,19 +304,22 @@ function disco(cx, color, edad, gira) {
   g += `<path d="M ${cx - 96} 92 A 108 108 0 0 1 ${cx - 30} 38" stroke="#fff" stroke-opacity=".18" stroke-width="10" fill="none" stroke-linecap="round"/>`;
   g += `<circle cx="${cx}" cy="140" r="48" fill="${color}"/><circle cx="${cx}" cy="140" r="5" fill="#0e0f1c"/>`;
   g += `<text x="${cx}" y="${edad ? 128 : 131}" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Inter Tight, Arial, sans-serif" font-weight="700" font-size="${edad ? 30 : 26}" fill="#141a3a">${esc(edad || '?')}</text>`;
-  if (edad) g += `<text x="${cx}" y="158" text-anchor="middle" font-family="Figtree" font-weight="700" font-size="14" fill="#141a3a">años</text>`;
+  if (edad) g += `<text x="${cx}" y="158" text-anchor="middle" font-family="Figtree" font-weight="700" font-size="14" fill="#141a3a">${esc(t('anos'))}</text>`;
   return g + '</g>';
 }
 function pintar(hay) {
   const ye = $('yEdad').value, de = $('dEdad').value;
   $('svg').innerHTML = `<ellipse cx="320" cy="276" rx="250" ry="10" fill="#000" fill-opacity=".18"/>` + disco(230, '#ff8fc8', ye, hay) + disco(410, '#ffd43b', de, hay);
-  const desc = (c, p, s) => [[c, p].filter(Boolean).join(', '), SIGNOS[s]].filter(Boolean).join(' · ');
-  $('capYo').textContent = desc($('yCiudad').value, $('yPais').value, $('ySigno').value) || 'Completá tus datos';
-  $('capDoble').textContent = desc($('dCiudad').value, $('dPais').value, $('dSigno').value) || 'Subí tus tarjetas';
+  const desc = (c, p, s) => [[c, p].filter(Boolean).join(', '), signoTxt(s)].filter(Boolean).join(' · ');
+  $('capYo').textContent = desc($('yCiudad').value, $('yPais').value, $('ySigno').value) || t('capYo');
+  $('capDoble').textContent = desc($('dCiudad').value, $('dPais').value, $('dSigno').value) || t('capDoble');
 }
 $('form').addEventListener('input', () => pintar(false));
-pintar(false);
-function estado(txt, si) { $('estado').textContent = txt; $('estado').classList.toggle('si', !!si); }
+function estado(k, si) { estadoKey = k; estadoSi = !!si; $('estado').textContent = t(k); $('estado').classList.toggle('si', estadoSi); }
+function pintarTotal() {
+  if (total == null) return;
+  $('count').innerHTML = `<b>${esc(total)}</b><span>${esc(total === 1 ? t('buscando1') : t('buscando'))}</span>`;
+}
 
 // ---------- Lectura de capturas ----------
 let tess = null;
@@ -227,9 +347,9 @@ async function leer(files) {
   $('thumbs').innerHTML = '';
   for (const f of files) { const i = new Image(); i.alt = ''; i.src = URL.createObjectURL(f); $('thumbs').appendChild(i); }
   try {
-    ocr.textContent = 'Preparando el lector de texto…';
-    const T = await cargarTesseract();
-    const w = await T.createWorker(['spa', 'eng'], 1, { logger: (l) => { if (l.status === 'recognizing text') ocr.textContent = `Leyendo… ${Math.round(l.progress * 100)}%`; } });
+    ocr.textContent = t('ocrPrep');
+    const Tz = await cargarTesseract();
+    const w = await Tz.createWorker(['spa', 'eng'], 1, { logger: (l) => { if (l.status === 'recognizing text') ocr.textContent = `${t('ocrLeyendo')} ${Math.round(l.progress * 100)}%`; } });
     const leidas = [];
     for (const f of files) {
       for (const modo of [0, 1]) {
@@ -247,11 +367,11 @@ async function leer(files) {
     if (r.conexion.artistas) { set('art1', r.conexion.artistas[0]); set('art2', r.conexion.artistas[1]); }
     set('cant', r.conexion.cantidad);
     const ok = r.doble.ciudad && r.doble.edad && r.doble.signo;
-    ocr.textContent = ok ? 'Listo. Revisá que los datos estén bien antes de buscar.' : 'No pude leer todo. Completá a mano lo que falte.';
+    ocr.textContent = ok ? t('ocrOk') : t('ocrParcial');
     pintar(false);
   } catch (e) {
     console.error(e);
-    ocr.textContent = 'No pude leer las capturas. Podés completar los datos a mano.';
+    ocr.textContent = t('ocrError');
   }
 }
 $('files').addEventListener('change', (e) => { const f = [...e.target.files].slice(0, 2); if (f.length) leer(f); });
@@ -262,8 +382,8 @@ drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove
 
 // ---------- API ----------
 async function api(body) {
-  const r = await fetch('/api/perfil', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({ error: 'Respuesta inválida del servidor.' }));
+  const r = await fetch('/api/perfil', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, idioma: lang }) });
+  const j = await r.json().catch(() => ({ error: t('errRespuesta') }));
   if (!r.ok) throw Object.assign(new Error((j.error || 'Error') + (j.detalle ? ` (${j.detalle})` : '')), j);
   return j;
 }
@@ -285,7 +405,7 @@ function llenarForm(p) {
 }
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const msg = $('msg'); msg.className = ''; msg.textContent = 'Buscando…'; $('enviar').disabled = true;
+  const msg = $('msg'); msg.className = ''; msg.textContent = t('estBuscando'); $('enviar').disabled = true;
   try {
     const r = await api({ accion: 'guardar', id: llave?.id, token: llave?.token, perfil: leerForm() });
     llave = { id: r.id, token: r.token }; guardarLlave();
@@ -295,27 +415,32 @@ $('form').addEventListener('submit', async (e) => {
 });
 
 function mostrar(r) {
-  ultimo = r;
-  $('count').innerHTML = `<b>${esc(r.total)}</b>${r.total === 1 ? 'persona buscando' : 'personas buscando'}`;
+  ultimo = r; total = r.total; editando = false;
+  pintarTotal();
   llenarForm(r.perfil);
-  $('form').classList.add('hide'); $('resultados').classList.remove('hide');
+  $('form').classList.add('hide'); $('resultados').classList.remove('hide'); $('cancelar').classList.add('hide');
+  $('enviar').textContent = t('enviar');
   const ms = r.matches;
-  const fuerte = ms.some((x) => x.nivel === 'fuerte');
-  estado(ms.length ? (fuerte ? '¡Hay match!' : 'Posible match') : 'Todavía no', ms.length > 0);
+  estado(ms.length ? (ms.some((x) => x.nivel === 'fuerte') ? 'estSi' : 'estPosible') : 'estNo', ms.length > 0);
   pintar(ms.length > 0);
+  lista(r);
+}
+function lista(r) {
+  const ms = r.matches;
   if (!ms.length) {
-    $('lista').innerHTML = `<div class="vacio"><p><b>Tu doble todavía no se sumó.</b> Tu perfil queda guardado y la búsqueda se repite cada vez que alguien nuevo se suma. ${r.perfil.email ? `Si aparece, te escribimos a <b>${esc(r.perfil.email)}</b>.` : 'Si agregás tu correo en “Editar mis datos”, te avisamos cuando aparezca.'}</p><p>Cuanta más gente cargue sus tarjetas, más chances hay. Compartí el enlace del sitio en tus historias junto a tu Wrapped.</p><button class="sec" id="compartir" type="button">Copiar enlace del sitio</button></div>`;
+    $('lista').innerHTML = `<div class="vacio"><p>${t('vacio1')} ${r.perfil.email ? t('vacioMail', esc(r.perfil.email)) : t('vacioSinMail')}</p><p>${t('vacio2')}</p><button class="sec" id="compartir" type="button">${t('compartirSitio')}</button></div>`;
     $('compartir').onclick = (e) => copiar(location.origin + location.pathname, e.target);
     return;
   }
   $('lista').innerHTML = ms.map((x) => {
-    const razones = [x.directo && 'tu tarjeta describe a esta persona', x.inverso && 'su tarjeta te describe a vos', x.conexionIgual && 'tienen la misma tarjeta de conexión'].filter(Boolean).join(', ');
-    const datos = [[x.yo.ciudad, x.yo.pais].join(', '), x.yo.edad + ' años', SIGNOS[x.yo.signo]].join(' · ');
+    const razones = [x.directo && t('razonDirecto'), x.inverso && t('razonInverso'), x.conexionIgual && t('razonConexion')].filter(Boolean).join(', ');
+    const datos = [[x.yo.ciudad, x.yo.pais].join(', '), `${x.yo.edad} ${t('anos')}`, signoTxt(x.yo.signo)].join(' · ');
+    const al = esc(x.alias);
     let ct;
-    if (x.contacto) ct = `<div class="ct">Contacto: <b>${esc(x.contacto)}</b><button class="link" type="button" data-copia="${esc(x.contacto)}">Copiar</button></div>`;
-    else if (x.acepto) ct = `<div class="ct">Compartiste tu contacto. Falta que ${esc(x.alias)} acepte.<button class="link" type="button" data-acepta="${esc(x.id)}" data-v="0">Dejar de compartir</button></div>`;
-    else ct = `<div class="ct">${x.aceptaElle ? `${esc(x.alias)} ya quiere compartir su contacto con vos.` : 'Para ver su contacto, las dos partes tienen que aceptar.'}<button class="main" type="button" data-acepta="${esc(x.id)}" data-v="1">Compartir mi contacto</button></div>`;
-    return `<article class="m"><div><h3>${esc(x.alias)}<span class="badge ${x.nivel}">${x.nivel === 'fuerte' ? 'Match confirmado' : 'Posible match'}</span></h3><p>${esc(datos)}</p><p>Coinciden porque ${esc(razones)}.</p></div>${ct}</article>`;
+    if (x.contacto) ct = `<div class="ct">${t('contactoDe')} <b>${esc(x.contacto)}</b><button class="link" type="button" data-copia="${esc(x.contacto)}">${t('copiar')}</button></div>`;
+    else if (x.acepto) ct = `<div class="ct">${t('compartiste', al)}<button class="link" type="button" data-acepta="${esc(x.id)}" data-v="0">${t('dejar')}</button></div>`;
+    else ct = `<div class="ct">${x.aceptaElle ? t('quiere', al) : t('ambas')}<button class="main" type="button" data-acepta="${esc(x.id)}" data-v="1">${t('compartir')}</button></div>`;
+    return `<article class="m"><div><h3>${al}<span class="badge ${x.nivel}">${t(x.nivel === 'fuerte' ? 'fuerte' : 'posible')}</span></h3><p>${esc(datos)}</p><p>${esc(t('coinciden', razones))}</p></div>${ct}</article>`;
   }).join('');
 }
 $('lista').addEventListener('click', async (e) => {
@@ -327,28 +452,29 @@ $('lista').addEventListener('click', async (e) => {
     catch (err) { $('msg2').textContent = err.message; b.disabled = false; }
   }
 });
-async function copiar(t, b) {
-  try { await navigator.clipboard.writeText(t); const o = b.textContent; b.textContent = 'Copiado'; setTimeout(() => { b.textContent = o; }, 1600); }
-  catch { $('msg2').textContent = t; }
+async function copiar(txt, b) {
+  try { await navigator.clipboard.writeText(txt); const o = b.textContent; b.textContent = t('copiado'); setTimeout(() => { b.textContent = o; }, 1600); }
+  catch { $('msg2').textContent = txt; }
 }
-$('editar').onclick = () => { $('resultados').classList.add('hide'); $('form').classList.remove('hide'); $('cancelar').classList.remove('hide'); $('enviar').textContent = 'Guardar y buscar'; };
+$('editar').onclick = () => { editando = true; $('resultados').classList.add('hide'); $('form').classList.remove('hide'); $('cancelar').classList.remove('hide'); $('enviar').textContent = t('guardar'); };
 $('cancelar').onclick = () => { if (ultimo) mostrar(ultimo); };
 $('copiarLlave').onclick = (e) => copiar(`${location.origin}${location.pathname}#k=${llave.id}.${llave.token}`, e.target);
 let confirmar = false;
 $('borrar').onclick = async (e) => {
-  if (!confirmar) { confirmar = true; e.target.textContent = 'Tocá de nuevo para borrar'; setTimeout(() => { confirmar = false; e.target.textContent = 'Borrar mi perfil'; }, 4000); return; }
+  if (!confirmar) { confirmar = true; e.target.textContent = t('borrarConf'); setTimeout(() => { confirmar = false; e.target.textContent = t('borrar'); }, 4000); return; }
   try { await api({ accion: 'borrar', id: llave.id, token: llave.token }); } catch {}
   try { localStorage.removeItem(KEY); } catch {}
   location.reload();
 };
 
 async function inicio() {
+  aplicarIdioma();
   if (llave?.id) {
-    estado('Buscando…');
+    estado('estBuscando');
     try { return mostrar(await api({ accion: 'ver', id: llave.id, token: llave.token })); }
-    catch (err) { if (err.perdido) { llave = null; try { localStorage.removeItem(KEY); } catch {} } estado('¿Hay match?'); }
+    catch (err) { if (err.perdido) { llave = null; try { localStorage.removeItem(KEY); } catch {} } estado('estInicial'); }
   }
-  try { const r = await (await fetch('/api/perfil')).json(); $('count').innerHTML = `<b>${esc(r.total)}</b>${r.total === 1 ? 'persona buscando' : 'personas buscando'}`; } catch {}
+  try { const r = await (await fetch('/api/perfil')).json(); total = r.total; pintarTotal(); } catch {}
 }
 inicio();
 </script>

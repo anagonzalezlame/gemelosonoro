@@ -3,6 +3,22 @@ import crypto from 'node:crypto';
 import { compara, signoKey, franjaKey, SIGNOS } from '../lib/core.js';
 import { enviarAvisos } from './_correo.js';
 
+const EN = {
+  "Falta tu nombre o alias.": "Your name or nickname is missing.",
+  "Falta un medio de contacto.": "A way to reach you is missing.",
+  "Completá tu ciudad, país, edad y signo.": "Fill in your city, country, age and sign.",
+  "Completá ciudad, país, edad y signo de tu doble.": "Fill in your twin’s city, country, age and sign.",
+  "Método no permitido": "Method not allowed",
+  "Demasiados datos.": "Too much data.",
+  "No pudimos verificar tu perfil.": "We couldn’t verify your profile.",
+  "El sitio llegó a su límite de perfiles.": "The site has reached its profile limit.",
+  "No encontramos tu perfil.": "We couldn’t find your profile.",
+  "Ese match ya no existe.": "That match no longer exists.",
+  "Acción desconocida.": "Unknown action.",
+  "Algo falló en el servidor. Probá de nuevo en un rato.": "Something went wrong on the server. Try again in a while."
+};
+const tr = (m, L) => (L === 'en' && EN[m]) || m;
+
 const INDICE = 'indice.json';
 const MAX_PERFILES = 5000;
 let cache = { etag: null, datos: { perfiles: {} }, leido: 0 };
@@ -86,25 +102,26 @@ function avisosDeMatch(d, yo) {
   for (const otro of Object.values(d.perfiles)) {
     if (otro.id === yo.id || !otro.email) continue;
     const m = compara(otro, yo);
-    if (m && marcar(otro, yo.id, 'match')) out.push({ to: otro.email, tipo: 'match', alias: yo.alias, nivel: m.nivel, clave: `match:${otro.id}:${yo.id}` });
+    if (m && marcar(otro, yo.id, 'match')) out.push({ to: otro.email, idioma: otro.idioma, tipo: 'match', alias: yo.alias, nivel: m.nivel, clave: `match:${otro.id}:${yo.id}` });
   }
   return out;
 }
-const sitioDe = (req) => process.env.SITE_URL || `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+const sitioDe = (req) => process.env.SITE_URL || `https://${req.headers?.['x-forwarded-host'] || req.headers?.host || 'sonoro.anagonzalez.uy'}`;
 const completo = (d) => d.ciudad && d.pais && d.edad && d.signo;
 
-function validar(b) {
+function validar(b, L) {
   const p = {
     alias: txt(b.alias, 40), contacto: txt(b.contacto, 120), email: correo(b.email),
+    idioma: L,
     yo: datos(b.yo), doble: datos(b.doble), conexion: {}
   };
   const c = b.conexion || {};
   if (Array.isArray(c.artistas) && c.artistas.length === 2 && c.artistas.every((a) => txt(a, 80))) p.conexion.artistas = c.artistas.map((a) => txt(a, 80));
   const n = Math.round(Number(c.cantidad)); if (n >= 1 && n <= 100) p.conexion.cantidad = n;
-  if (!p.alias) return 'Falta tu nombre o alias.';
-  if (!p.contacto) return 'Falta un medio de contacto.';
-  if (!completo(p.yo)) return 'Completá tu ciudad, país, edad y signo.';
-  if (!completo(p.doble)) return 'Completá ciudad, país, edad y signo de tu doble.';
+  if (!p.alias) return tr('Falta tu nombre o alias.', L);
+  if (!p.contacto) return tr('Falta un medio de contacto.', L);
+  if (!completo(p.yo)) return tr('Completá tu ciudad, país, edad y signo.', L);
+  if (!completo(p.doble)) return tr('Completá ciudad, país, edad y signo de tu doble.', L);
   return p;
 }
 
@@ -128,18 +145,20 @@ function vista(todos, yo) {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  let L = 'es';
   try {
     if (req.method === 'GET') {
       const c = await leer();
       return res.status(200).json({ total: Object.keys(c.datos.perfiles).length });
     }
-    if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
+    if (req.method !== 'POST') return res.status(405).json({ error: tr('Método no permitido', L) });
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-    if (JSON.stringify(b).length > 6000) return res.status(413).json({ error: 'Demasiados datos.' });
+    L = b.idioma === 'en' ? 'en' : 'es';
+    if (JSON.stringify(b).length > 6000) return res.status(413).json({ error: tr('Demasiados datos.', L) });
     const { accion, id, token } = b;
 
     if (accion === 'guardar') {
-      const p = validar(b.perfil || {});
+      const p = validar(b.perfil || {}, L);
       if (typeof p === 'string') return res.status(400).json({ error: p });
       const nuevoToken = crypto.randomBytes(24).toString('base64url');
       const sitio = sitioDe(req);
@@ -147,16 +166,16 @@ export default async function handler(req, res) {
         const previo = id && d.perfiles[id];
         let pid, ptok;
         if (previo) {
-          if (!tokenOk(previo, token)) return { error: 'No pudimos verificar tu perfil.' };
+          if (!tokenOk(previo, token)) return { error: tr('No pudimos verificar tu perfil.', L) };
           d.perfiles[id] = { ...previo, ...p, actualizado: Date.now() };
           pid = id; ptok = token;
         } else {
-          if (Object.keys(d.perfiles).length >= MAX_PERFILES) return { error: 'El sitio llegó a su límite de perfiles.' };
+          if (Object.keys(d.perfiles).length >= MAX_PERFILES) return { error: tr('El sitio llegó a su límite de perfiles.', L) };
           pid = crypto.randomBytes(6).toString('base64url'); ptok = nuevoToken;
           d.perfiles[pid] = { id: pid, tokenHash: hash(nuevoToken), ...p, acepta: [], creado: Date.now(), actualizado: Date.now() };
         }
         const avisos = avisosDeMatch(d, d.perfiles[pid]);
-        if (p.email && p.email !== previo?.email) avisos.push({ to: p.email, tipo: 'bienvenida', alias: p.alias, enlace: `${sitio}/#k=${pid}.${ptok}`, clave: `bienvenida:${pid}:${p.email}` });
+        if (p.email && p.email !== previo?.email) avisos.push({ to: p.email, idioma: p.idioma, tipo: 'bienvenida', alias: p.alias, enlace: `${sitio}/#k=${pid}.${ptok}`, clave: `bienvenida:${pid}:${p.email}` });
         return { id: pid, token: ptok, avisos };
       });
       if (r.error) return res.status(400).json(r);
@@ -166,7 +185,7 @@ export default async function handler(req, res) {
 
     const c = await leer(accion !== 'ver');
     const yo = c.datos.perfiles[id];
-    if (!tokenOk(yo, token)) return res.status(404).json({ error: 'No encontramos tu perfil.', perdido: true });
+    if (!tokenOk(yo, token)) return res.status(404).json({ error: tr('No encontramos tu perfil.', L), perdido: true });
 
     if (accion === 'ver') return res.status(200).json(vista(c.datos.perfiles, yo));
 
@@ -174,15 +193,15 @@ export default async function handler(req, res) {
       const otro = String(b.otro || '');
       const r = await modificar((d) => {
         const p = d.perfiles[id];
-        if (!tokenOk(p, token)) return { error: 'No encontramos tu perfil.' };
-        if (!d.perfiles[otro] || !compara(p, d.perfiles[otro])) return { error: 'Ese match ya no existe.' };
+        if (!tokenOk(p, token)) return { error: tr('No encontramos tu perfil.', L) };
+        if (!d.perfiles[otro] || !compara(p, d.perfiles[otro])) return { error: tr('Ese match ya no existe.', L) };
         const s = new Set(p.acepta);
         if (b.valor === false) s.delete(otro); else s.add(otro);
         p.acepta = [...s];
         const o = d.perfiles[otro], avisos = [];
         if (b.valor !== false && o.email) {
           const tipo = o.acepta.includes(id) ? 'contacto' : 'acepta';
-          if (marcar(o, id, tipo)) avisos.push({ to: o.email, tipo, alias: p.alias, clave: `${tipo}:${o.id}:${id}` });
+          if (marcar(o, id, tipo)) avisos.push({ to: o.email, idioma: o.idioma, tipo, alias: p.alias, clave: `${tipo}:${o.id}:${id}` });
         }
         return { avisos };
       });
@@ -199,10 +218,10 @@ export default async function handler(req, res) {
       });
       return res.status(200).json({ ok: true });
     }
-    return res.status(400).json({ error: 'Acción desconocida.' });
+    return res.status(400).json({ error: tr('Acción desconocida.', L) });
   } catch (e) {
     console.error(e);
     const detalle = `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 200)}`;
-    return res.status(500).json({ error: 'Algo falló en el servidor. Probá de nuevo en un rato.', detalle });
+    return res.status(500).json({ error: tr('Algo falló en el servidor. Probá de nuevo en un rato.', L), detalle });
   }
 }
