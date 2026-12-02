@@ -152,6 +152,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Acción desconocida.' });
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ error: 'Algo falló en el servidor. Probá de nuevo en un rato.' });
+    const detalle = `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 200)}`;
+    return res.status(500).json({ error: 'Algo falló en el servidor. Probá de nuevo en un rato.', detalle });
   }
 }

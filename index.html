@@ -258,7 +258,7 @@ drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove
 async function api(body) {
   const r = await fetch('/api/perfil', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({ error: 'Respuesta inválida del servidor.' }));
-  if (!r.ok) throw Object.assign(new Error(j.error || 'Error'), j);
+  if (!r.ok) throw Object.assign(new Error((j.error || 'Error') + (j.detalle ? ` (${j.detalle})` : '')), j);
   return j;
 }
 const val = (id) => $(id).value.trim();
