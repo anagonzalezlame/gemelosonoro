@@ -72,7 +72,7 @@ function avisosDeMatch(d, yo) {
   for (const otro of Object.values(d.perfiles)) {
     if (otro.id === yo.id || !otro.email) continue;
     const m = compara(otro, yo);
-    if (m && marcar(otro, yo.id, 'match')) out.push({ to: otro.email, tipo: 'match', alias: yo.alias, nivel: m.nivel });
+    if (m && marcar(otro, yo.id, 'match')) out.push({ to: otro.email, tipo: 'match', alias: yo.alias, nivel: m.nivel, clave: `match:${otro.id}:${yo.id}` });
   }
   return out;
 }
@@ -142,7 +142,7 @@ export default async function handler(req, res) {
           d.perfiles[pid] = { id: pid, tokenHash: hash(nuevoToken), ...p, acepta: [], creado: Date.now(), actualizado: Date.now() };
         }
         const avisos = avisosDeMatch(d, d.perfiles[pid]);
-        if (p.email && p.email !== previo?.email) avisos.push({ to: p.email, tipo: 'bienvenida', alias: p.alias, enlace: `${sitio}/#k=${pid}.${ptok}` });
+        if (p.email && p.email !== previo?.email) avisos.push({ to: p.email, tipo: 'bienvenida', alias: p.alias, enlace: `${sitio}/#k=${pid}.${ptok}`, clave: `bienvenida:${pid}:${p.email}` });
         return { id: pid, token: ptok, avisos };
       });
       if (r.error) return res.status(400).json(r);
@@ -168,7 +168,7 @@ export default async function handler(req, res) {
         const o = d.perfiles[otro], avisos = [];
         if (b.valor !== false && o.email) {
           const tipo = o.acepta.includes(id) ? 'contacto' : 'acepta';
-          if (marcar(o, id, tipo)) avisos.push({ to: o.email, tipo, alias: p.alias });
+          if (marcar(o, id, tipo)) avisos.push({ to: o.email, tipo, alias: p.alias, clave: `${tipo}:${o.id}:${id}` });
         }
         return { avisos };
       });

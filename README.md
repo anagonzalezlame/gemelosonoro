@@ -12,9 +12,9 @@ Sitio no oficial para encontrar a tu doble sonoro del Wrapped 2026. Cada persona
 
 Si la persona deja un correo, el sitio le manda su enlace personal y le avisa cuando aparece un match, cuando su doble acepta compartir el contacto y cuando ya puede verlo. Cada aviso se manda una sola vez por par de personas. El correo nunca se muestra a otras personas.
 
-1. Creá una cuenta en Resend y agregá el dominio `anagonzalez.uy` (Domains → Add domain). Cargá en Cloudflare los registros DNS que indica Resend (tiene configuración automática para Cloudflare).
-2. Creá una API key con permiso de envío.
-3. En Vercel, Settings → Environment Variables: `RESEND_API_KEY` con esa clave. Opcional: `MAIL_FROM` (por defecto `Doble sonoro <avisos@anagonzalez.uy>`) y `SITE_URL` (por defecto, el dominio desde el que se usa el sitio).
+1. En Resend, el dominio de envío es `sonoro.anagonzalez.uy` (región sa-east-1, sin seguimiento de aperturas ni clics). Sus registros DNS van en Cloudflare como "DNS only".
+2. Creá una API key con permiso de envío (Sending access) restringida a ese dominio.
+3. En Vercel, Settings → Environment Variables: `RESEND_API_KEY` con esa clave. Opcional: `MAIL_FROM` (por defecto `Doble sonoro <avisos@sonoro.anagonzalez.uy>`) y `SITE_URL` (por defecto, el dominio desde el que se usa el sitio).
 4. Redeploy.
 
 Sin `RESEND_API_KEY` el sitio funciona igual y no manda correos.

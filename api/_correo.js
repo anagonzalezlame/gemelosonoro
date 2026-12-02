@@ -39,7 +39,7 @@ function plantilla(a, sitio) {
 export async function enviarAvisos(avisos, sitio) {
   const key = process.env.RESEND_API_KEY;
   if (!key || !avisos?.length) return;
-  const from = process.env.MAIL_FROM || 'Doble sonoro <avisos@anagonzalez.uy>';
+  const from = process.env.MAIL_FROM || 'Doble sonoro <avisos@sonoro.anagonzalez.uy>';
   await Promise.allSettled(avisos.map(async (a) => {
     const t = plantilla(a, sitio);
     if (!t) return;
@@ -50,10 +50,10 @@ ${t.parrafos.map((p) => `<p>${esc(p)}</p>`).join('\n')}
     const text = `${t.parrafos.join('\n\n')}\n\n${t.enlace}\n\n${t.pie}`;
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(a.clave ? { 'Idempotency-Key': a.clave.slice(0, 256) } : {}) },
       body: JSON.stringify({ from, to: [a.to], subject: t.asunto, html, text }),
       signal: AbortSignal.timeout(6000)
     });
-    if (!r.ok) console.error('resend', r.status, (await r.text()).slice(0, 300));
+    if (!r.ok) console.error('resend', a.tipo, r.status, (await r.text()).slice(0, 300));
   }));
 }
