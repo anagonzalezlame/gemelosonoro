@@ -1,4 +1,4 @@
-import { get, list } from '@vercel/blob';
+import { get, list, head } from '@vercel/blob';
 
 // Diagnóstico sin datos sensibles: qué configuración ve la función y si puede leer el almacenamiento.
 export default async function handler(req, res) {
@@ -18,6 +18,14 @@ export default async function handler(req, res) {
     } catch (e) {
       info['lectura_' + access] = `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 300)}`;
     }
+  }
+  try {
+    const h = await head('indice.json');
+    const g = await get('indice.json', { access: 'private', useCache: false });
+    info.etag_head = h?.etag ?? null;
+    info.etag_get = g?.blob?.etag ?? null;
+  } catch (e) {
+    info.etags = `${e?.name || 'Error'}: ${String(e?.message || e).slice(0, 200)}`;
   }
   try {
     const l = await list({ limit: 5 });

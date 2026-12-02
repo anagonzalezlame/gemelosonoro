@@ -1,4 +1,4 @@
-import { put, get, BlobPreconditionFailedError } from '@vercel/blob';
+import { put, get, head, BlobPreconditionFailedError, BlobNotFoundError } from '@vercel/blob';
 import crypto from 'node:crypto';
 import { compara, signoKey, franjaKey, SIGNOS } from '../lib/core.js';
 import { enviarAvisos } from './_correo.js';
@@ -17,27 +17,41 @@ async function leer(fresco = false) {
   return cache;
 }
 
+// Lee el índice para escribirlo. La ETag sale de head(), que usa el mismo formato que put(ifMatch);
+// la de get() viene del encabezado HTTP y no sirve para escritura condicional.
+async function leerParaEscribir() {
+  let meta = null;
+  try { meta = await head(INDICE); } catch (e) { if (!(e instanceof BlobNotFoundError)) throw e; }
+  if (!meta) return { etag: null, datos: { perfiles: {} } };
+  const r = await get(INDICE, { access: 'private', useCache: false });
+  if (!r || r.statusCode !== 200) return { etag: null, datos: { perfiles: {} } };
+  return { etag: meta.etag, datos: JSON.parse(await new Response(r.stream).text()) };
+}
+
 // Aplica un cambio al índice con escritura condicional (reintenta si otra persona escribió a la vez).
 async function modificar(fn) {
+  let ultimoError;
   for (let i = 0; i < 5; i++) {
-    const c = await leer(true);
-    const datos = structuredClone(c.datos);
+    const c = await leerParaEscribir();
+    const datos = c.datos;
     const res = fn(datos);
     try {
       const opts = { access: 'private', contentType: 'application/json', addRandomSuffix: false, cacheControlMaxAge: 60 };
       if (c.etag) opts.ifMatch = c.etag; else opts.allowOverwrite = false;
-      const p = await put(INDICE, JSON.stringify(datos), opts);
-      cache = { etag: p.etag, datos, leido: Date.now() };
+      await put(INDICE, JSON.stringify(datos), opts);
+      cache = { etag: null, datos, leido: Date.now() };
       return res;
     } catch (e) {
+      ultimoError = e;
       if (e instanceof BlobPreconditionFailedError || /exists|precondition/i.test(String(e?.message))) {
+        console.warn('indice: conflicto de escritura, reintento', i + 1, String(e?.message).slice(0, 200));
         await new Promise((r) => setTimeout(r, 80 + Math.random() * 300));
         continue;
       }
       throw e;
     }
   }
-  throw new Error('ocupado');
+  throw new Error('ocupado: ' + String(ultimoError?.message || '').slice(0, 150));
 }
 
 const hash = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
