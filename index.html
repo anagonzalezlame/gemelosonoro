@@ -131,6 +131,8 @@ footer p{max-width:75ch;margin:0 0 8px}
           <div><label for="yIngreso">Te uniste a Spotify <small>(si sabés)</small></label><input id="yIngreso" type="month" min="2008-01" max="2026-12"></div>
           <div class="full"><label for="contacto">Medio de contacto</label><input id="contacto" maxlength="120" placeholder="Instagram, mail o lo que prefieras">
             <p class="hint" style="margin:6px 0 0">Solo se muestra cuando tu doble y vos aceptan compartirlo.</p></div>
+          <div class="full"><label for="email">Correo para avisarte <small>(opcional)</small></label><input id="email" type="email" maxlength="200" autocomplete="email" inputmode="email">
+            <p class="hint" style="margin:6px 0 0">Te escribimos si aparece tu doble y te mandamos tu enlace personal. Nadie más lo ve.</p></div>
         </div>
       </div>
       <div class="col">
@@ -268,7 +270,7 @@ async function api(body) {
 const val = (id) => $(id).value.trim();
 function leerForm() {
   return {
-    alias: val('alias'), contacto: val('contacto'),
+    alias: val('alias'), contacto: val('contacto'), email: val('email'),
     yo: { ciudad: val('yCiudad'), pais: val('yPais'), edad: val('yEdad'), signo: val('ySigno'), franja: val('yFranja'), ingreso: val('yIngreso') },
     doble: { ciudad: val('dCiudad'), pais: val('dPais'), edad: val('dEdad'), signo: val('dSigno'), franja: val('dFranja'), ingreso: val('dIngreso') },
     conexion: val('art1') && val('art2') ? { artistas: [val('art1'), val('art2')], cantidad: val('cant') } : {}
@@ -276,7 +278,7 @@ function leerForm() {
 }
 function llenarForm(p) {
   const s = (id, v) => { $(id).value = v ?? ''; };
-  s('alias', p.alias); s('contacto', p.contacto);
+  s('alias', p.alias); s('contacto', p.contacto); s('email', p.email);
   for (const [pre, d] of [['y', p.yo], ['d', p.doble]]) { s(pre + 'Ciudad', d.ciudad); s(pre + 'Pais', d.pais); s(pre + 'Edad', d.edad); s(pre + 'Signo', d.signo); s(pre + 'Franja', d.franja); s(pre + 'Ingreso', d.ingreso); }
   s('art1', p.conexion?.artistas?.[0]); s('art2', p.conexion?.artistas?.[1]); s('cant', p.conexion?.cantidad);
   pintar(false);
@@ -302,7 +304,7 @@ function mostrar(r) {
   estado(ms.length ? (fuerte ? '¡Hay match!' : 'Posible match') : 'Todavía no', ms.length > 0);
   pintar(ms.length > 0);
   if (!ms.length) {
-    $('lista').innerHTML = `<div class="vacio"><p><b>Tu doble todavía no se sumó.</b> Tu perfil queda guardado y la búsqueda se repite cada vez que volvés a este sitio desde este navegador.</p><p>Cuanta más gente cargue sus tarjetas, más chances hay. Compartí el enlace del sitio en tus historias junto a tu Wrapped.</p><button class="sec" id="compartir" type="button">Copiar enlace del sitio</button></div>`;
+    $('lista').innerHTML = `<div class="vacio"><p><b>Tu doble todavía no se sumó.</b> Tu perfil queda guardado y la búsqueda se repite cada vez que alguien nuevo se suma. ${r.perfil.email ? `Si aparece, te escribimos a <b>${esc(r.perfil.email)}</b>.` : 'Si agregás tu correo en “Editar mis datos”, te avisamos cuando aparezca.'}</p><p>Cuanta más gente cargue sus tarjetas, más chances hay. Compartí el enlace del sitio en tus historias junto a tu Wrapped.</p><button class="sec" id="compartir" type="button">Copiar enlace del sitio</button></div>`;
     $('compartir').onclick = (e) => copiar(location.origin + location.pathname, e.target);
     return;
   }

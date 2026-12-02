@@ -1,6 +1,7 @@
 import { put, get, BlobPreconditionFailedError } from '@vercel/blob';
 import crypto from 'node:crypto';
 import { compara, signoKey, franjaKey, SIGNOS } from '../lib/core.js';
+import { enviarAvisos } from './_correo.js';
 
 const INDICE = 'indice.json';
 const MAX_PERFILES = 5000;
@@ -53,11 +54,34 @@ function datos(d = {}) {
   if (/^(19|20)\d\d-(0[1-9]|1[0-2])$/.test(String(d.ingreso || ''))) r.ingreso = d.ingreso;
   return r;
 }
+function correo(v) {
+  const s = String(v ?? '').trim().toLowerCase().slice(0, 200);
+  return /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/.test(s) ? s : '';
+}
+// Marca un aviso por par de personas, para no repetirlo.
+function marcar(p, otroId, tipo) {
+  p.avisos = p.avisos || {};
+  const prev = p.avisos[otroId] || [];
+  if (prev.includes(tipo)) return false;
+  p.avisos[otroId] = [...prev, tipo];
+  return true;
+}
+// Avisa a quienes ya estaban y ahora tienen match con este perfil.
+function avisosDeMatch(d, yo) {
+  const out = [];
+  for (const otro of Object.values(d.perfiles)) {
+    if (otro.id === yo.id || !otro.email) continue;
+    const m = compara(otro, yo);
+    if (m && marcar(otro, yo.id, 'match')) out.push({ to: otro.email, tipo: 'match', alias: yo.alias, nivel: m.nivel });
+  }
+  return out;
+}
+const sitioDe = (req) => process.env.SITE_URL || `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
 const completo = (d) => d.ciudad && d.pais && d.edad && d.signo;
 
 function validar(b) {
   const p = {
-    alias: txt(b.alias, 40), contacto: txt(b.contacto, 120),
+    alias: txt(b.alias, 40), contacto: txt(b.contacto, 120), email: correo(b.email),
     yo: datos(b.yo), doble: datos(b.doble), conexion: {}
   };
   const c = b.conexion || {};
@@ -84,7 +108,7 @@ function vista(todos, yo) {
     });
   }
   matches.sort((a, b) => (a.nivel === b.nivel ? 0 : a.nivel === 'fuerte' ? -1 : 1));
-  const { tokenHash, ...perfil } = yo;
+  const { tokenHash, avisos, ...perfil } = yo;
   return { perfil, matches, total: Object.keys(todos).length };
 }
 
@@ -104,20 +128,26 @@ export default async function handler(req, res) {
       const p = validar(b.perfil || {});
       if (typeof p === 'string') return res.status(400).json({ error: p });
       const nuevoToken = crypto.randomBytes(24).toString('base64url');
+      const sitio = sitioDe(req);
       const r = await modificar((d) => {
         const previo = id && d.perfiles[id];
+        let pid, ptok;
         if (previo) {
           if (!tokenOk(previo, token)) return { error: 'No pudimos verificar tu perfil.' };
           d.perfiles[id] = { ...previo, ...p, actualizado: Date.now() };
-          return { id, token };
+          pid = id; ptok = token;
+        } else {
+          if (Object.keys(d.perfiles).length >= MAX_PERFILES) return { error: 'El sitio llegó a su límite de perfiles.' };
+          pid = crypto.randomBytes(6).toString('base64url'); ptok = nuevoToken;
+          d.perfiles[pid] = { id: pid, tokenHash: hash(nuevoToken), ...p, acepta: [], creado: Date.now(), actualizado: Date.now() };
         }
-        if (Object.keys(d.perfiles).length >= MAX_PERFILES) return { error: 'El sitio llegó a su límite de perfiles.' };
-        const nid = crypto.randomBytes(6).toString('base64url');
-        d.perfiles[nid] = { id: nid, tokenHash: hash(nuevoToken), ...p, acepta: [], creado: Date.now(), actualizado: Date.now() };
-        return { id: nid, token: nuevoToken };
+        const avisos = avisosDeMatch(d, d.perfiles[pid]);
+        if (p.email && p.email !== previo?.email) avisos.push({ to: p.email, tipo: 'bienvenida', alias: p.alias, enlace: `${sitio}/#k=${pid}.${ptok}` });
+        return { id: pid, token: ptok, avisos };
       });
       if (r.error) return res.status(400).json(r);
-      return res.status(200).json({ ...r, ...vista(cache.datos.perfiles, cache.datos.perfiles[r.id]) });
+      await enviarAvisos(r.avisos, sitio);
+      return res.status(200).json({ id: r.id, token: r.token, ...vista(cache.datos.perfiles, cache.datos.perfiles[r.id]) });
     }
 
     const c = await leer(accion !== 'ver');
@@ -135,9 +165,15 @@ export default async function handler(req, res) {
         const s = new Set(p.acepta);
         if (b.valor === false) s.delete(otro); else s.add(otro);
         p.acepta = [...s];
-        return {};
+        const o = d.perfiles[otro], avisos = [];
+        if (b.valor !== false && o.email) {
+          const tipo = o.acepta.includes(id) ? 'contacto' : 'acepta';
+          if (marcar(o, id, tipo)) avisos.push({ to: o.email, tipo, alias: p.alias });
+        }
+        return { avisos };
       });
       if (r.error) return res.status(400).json(r);
+      await enviarAvisos(r.avisos, sitioDe(req));
       return res.status(200).json(vista(cache.datos.perfiles, cache.datos.perfiles[id]));
     }
 

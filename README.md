@@ -8,6 +8,17 @@ Sitio no oficial para encontrar a tu doble sonoro del Wrapped 2026. Cada persona
 2. En el proyecto, andá a **Storage → Create → Blob**, elegí acceso **Private** y conectalo al proyecto (Production y Preview). Eso agrega la variable `BLOB_READ_WRITE_TOKEN`.
 3. En **Deployments**, hacé **Redeploy** del último despliegue para que la API tome la variable. Desde ahí, cada push a `main` se publica solo.
 
+## Avisos por correo (opcional)
+
+Si la persona deja un correo, el sitio le manda su enlace personal y le avisa cuando aparece un match, cuando su doble acepta compartir el contacto y cuando ya puede verlo. Cada aviso se manda una sola vez por par de personas. El correo nunca se muestra a otras personas.
+
+1. Creá una cuenta en Resend y agregá el dominio `anagonzalez.uy` (Domains → Add domain). Cargá en Cloudflare los registros DNS que indica Resend (tiene configuración automática para Cloudflare).
+2. Creá una API key con permiso de envío.
+3. En Vercel, Settings → Environment Variables: `RESEND_API_KEY` con esa clave. Opcional: `MAIL_FROM` (por defecto `Doble sonoro <avisos@anagonzalez.uy>`) y `SITE_URL` (por defecto, el dominio desde el que se usa el sitio).
+4. Redeploy.
+
+Sin `RESEND_API_KEY` el sitio funciona igual y no manda correos.
+
 ## Cómo funciona
 
 - `index.html`: la página. Lee las capturas, arma el formulario y muestra los resultados.
